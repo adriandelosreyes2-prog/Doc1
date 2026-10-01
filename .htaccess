@@ -1,0 +1,51 @@
+# ============================================================
+#  Documate — web server rules
+# ============================================================
+#  Apache reads this before serving anything under /Doc1.
+
+# No folder listings anywhere. Without this, a folder with no index page
+# hands out a browsable list of every file it holds.
+Options -Indexes
+
+# Files that must never be served, whatever folder they sit in:
+# editor leftovers, database dumps, dependency manifests and dot-files.
+<FilesMatch "(?i)\.(bak|old|orig|save|swp|sql|log|ini|sh|bat|md|json|lock|dist|env)$">
+  Require all denied
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "^\.">
+  Require all denied
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# composer.json is matched above; these two are named for clarity.
+<FilesMatch "^(composer\.json|composer\.lock)$">
+  Require all denied
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# Do not advertise the PHP version in every response.
+<IfModule mod_headers.c>
+  Header unset X-Powered-By
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# Slow-request protection: drop a client that dribbles a request out to keep
+# a worker busy. 20s for the headers, then at least 500 bytes a second.
+<IfModule mod_reqtimeout.c>
+  RequestReadTimeout header=20-40,MinRate=500 body=20,MinRate=500
+</IfModule>
+
+# An upload bigger than this is refused by Apache before PHP ever sees it.
+LimitRequestBody 12582912

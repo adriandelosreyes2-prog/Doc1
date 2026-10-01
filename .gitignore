@@ -1,0 +1,15 @@
+# Local secrets — never commit
+includes/mail_config.php
+includes/database_config.php
+
+# Runtime artifacts
+storage/logs/
+uploads/
+student/generated/
+admin/generated/
+
+# Composer
+vendor/
+
+# Backups — never commit database dumps or archived records
+backups/

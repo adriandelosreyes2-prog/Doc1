@@ -1,0 +1,18 @@
+# Maintenance scripts — never reachable from a browser.
+#
+# These are developer tools (diagnostics, migrations, the nightly cleanup).
+# They are run from the command line:
+#
+#   C:\xampp\php\php.exe C:\xampp\htdocs\Doc1\tools\run_retention.php
+#
+# Serving them would expose database contents and source code, so the whole
+# folder is closed to the web server.
+
+Require all denied
+
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
+
+Options -Indexes
